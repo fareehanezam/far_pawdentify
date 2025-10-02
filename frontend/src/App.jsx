@@ -5,7 +5,9 @@ import HeroSection from './components/HeroSection';
 import PredictionGuidelines from './components/PredictionGuidelines';
 import PredictionUpload from './components/PredictionUpload';
 import BreedInfoDisplay from './components/BreedInfoDisplay';
+import FAQ from './components/FAQ';
 import Footer from './components/Footer';
+import ErrorBoundary from './components/ErrorBoundary';
 
 const App = () => {
     // State to hold the successful prediction result
@@ -19,14 +21,17 @@ const App = () => {
         <>
             <GlobalStyles />
             <Header />
-            <main>
-                <HeroSection />
-                <PredictionGuidelines />
-                <PredictionUpload onPredictionSuccess={setPredictionResult} />
-                {predictionResult && (
-                    <BreedInfoDisplay predictionResult={predictionResult} />
-                )}
-            </main>
+            <ErrorBoundary>
+                <main>
+                    <HeroSection />
+                    <PredictionGuidelines />
+                    <PredictionUpload onPredictionSuccess={setPredictionResult} />
+                    {predictionResult && (
+                        <BreedInfoDisplay predictionResult={predictionResult} />
+                    )}
+                    <FAQ />
+                </main>
+            </ErrorBoundary>
             <Footer />
         </>
     );

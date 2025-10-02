@@ -1,5 +1,7 @@
 import React, { useState, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import Cropper from 'react-easy-crop';
 import paw from '../assets/icons8-cat-footprint-64.png';
 import { DOG_PREDICT_API_URL } from '../constants';
 
@@ -10,6 +12,55 @@ const handleScrollTo = (id) => {
   }
 };
 
+// Utility function to create cropped image
+const createImage = (url) =>
+  new Promise((resolve, reject) => {
+    const image = new Image();
+    image.addEventListener('load', () => resolve(image));
+    image.addEventListener('error', (error) => reject(error));
+    image.setAttribute('crossOrigin', 'anonymous');
+    image.src = url;
+  });
+
+const getCroppedImg = async (imageSrc, pixelCrop, rotation = 0) => {
+  const image = await createImage(imageSrc);
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+
+  const maxSize = Math.max(image.width, image.height);
+  const safeArea = 2 * ((maxSize / 2) * Math.sqrt(2));
+
+  canvas.width = safeArea;
+  canvas.height = safeArea;
+
+  ctx.translate(safeArea / 2, safeArea / 2);
+  ctx.rotate((rotation * Math.PI) / 180);
+  ctx.translate(-safeArea / 2, -safeArea / 2);
+
+  ctx.drawImage(
+    image,
+    safeArea / 2 - image.width * 0.5,
+    safeArea / 2 - image.height * 0.5
+  );
+
+  const data = ctx.getImageData(0, 0, safeArea, safeArea);
+
+  canvas.width = pixelCrop.width;
+  canvas.height = pixelCrop.height;
+
+  ctx.putImageData(
+    data,
+    Math.round(0 - safeArea / 2 + image.width * 0.5 - pixelCrop.x),
+    Math.round(0 - safeArea / 2 + image.height * 0.5 - pixelCrop.y)
+  );
+
+  return new Promise((resolve) => {
+    canvas.toBlob((file) => {
+      resolve(URL.createObjectURL(file));
+    }, 'image/jpeg');
+  });
+};
+
 const PredictionUpload = ({ onPredictionSuccess }) => {
   const [isDragging, setIsDragging] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
@@ -18,11 +69,29 @@ const PredictionUpload = ({ onPredictionSuccess }) => {
   const [error, setError] = useState(null);
   const fileInputRef = useRef(null);
 
+  // Cropper states
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [rotation, setRotation] = useState(0);
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
+  const [showCropper, setShowCropper] = useState(false);
+  const [aspect, setAspect] = useState(1); // 1:1 default
+  const [originalFile, setOriginalFile] = useState(null);
+  const [originalPreviewUrl, setOriginalPreviewUrl] = useState(null);
+
   const resetStates = useCallback(() => {
     setSelectedFile(null);
     setPreviewUrl(null);
+    setOriginalFile(null);
+    setOriginalPreviewUrl(null);
     setIsLoading(false);
     setError(null);
+    setShowCropper(false);
+    setCrop({ x: 0, y: 0 });
+    setZoom(1);
+    setRotation(0);
+    setCroppedAreaPixels(null);
+    setAspect(1);
     if (fileInputRef.current) fileInputRef.current.value = '';
   }, []);
 
@@ -31,7 +100,11 @@ const PredictionUpload = ({ onPredictionSuccess }) => {
       if (file && file.type && file.type.startsWith('image/')) {
         setError(null);
         setSelectedFile(file);
-        setPreviewUrl(URL.createObjectURL(file));
+        setOriginalFile(file);
+        const url = URL.createObjectURL(file);
+        setPreviewUrl(url);
+        setOriginalPreviewUrl(url);
+        setShowCropper(true);
       } else {
         setError('Invalid file type. Please upload an image (JPG, PNG).');
         resetStates();
@@ -64,6 +137,41 @@ const PredictionUpload = ({ onPredictionSuccess }) => {
   const handleBrowseClick = () => {
     fileInputRef.current?.click();
   };
+
+  const onCropComplete = useCallback((croppedArea, croppedAreaPixels) => {
+    setCroppedAreaPixels(croppedAreaPixels);
+  }, []);
+
+  const handleCropImage = useCallback(async () => {
+    try {
+      const croppedImageUrl = await getCroppedImg(previewUrl, croppedAreaPixels, rotation);
+      setPreviewUrl(croppedImageUrl);
+      // Create a blob from the cropped image URL
+      const response = await fetch(croppedImageUrl);
+      const blob = await response.blob();
+      const croppedFile = new File([blob], selectedFile?.name || 'cropped.jpg', { type: 'image/jpeg' });
+      setSelectedFile(croppedFile);
+      setShowCropper(false);
+    } catch (e) {
+      console.error(e);
+      setError('Failed to crop image. Please try again.');
+    }
+  }, [previewUrl, croppedAreaPixels, rotation, selectedFile?.name]);
+
+  const handleRotate = useCallback(() => {
+    setRotation((prev) => (prev + 90) % 360);
+  }, []);
+
+  const handleUndo = useCallback(() => {
+    if (originalFile && originalPreviewUrl) {
+      setSelectedFile(originalFile);
+      setPreviewUrl(originalPreviewUrl);
+      setCrop({ x: 0, y: 0 });
+      setZoom(1);
+      setRotation(0);
+      setAspect(1);
+    }
+  }, [originalFile, originalPreviewUrl]);
 
   const handlePrediction = async () => {
     if (!selectedFile) {
@@ -309,9 +417,105 @@ const PredictionUpload = ({ onPredictionSuccess }) => {
           </div>
         </motion.div>
 
-        {/* Selected file & Run button (unchanged except spacing) */}
+        {/* Cropper Modal */}
         <AnimatePresence>
-          {selectedFile && (
+          {showCropper && previewUrl && (
+            <motion.div
+              className="fixed inset-0 bg-black bg-opacity-95 flex items-center justify-center z-[1000000]"
+              style={{ backdropFilter: 'blur(8px)' }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              <motion.div
+                className="bg-white p-6 rounded-2xl shadow-2xl max-w-2xl w-full mx-4 relative z-[1100000]"
+                initial={{ scale: 0.9, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.9, opacity: 0 }}
+              >
+                <h3 className="text-xl font-bold mb-4 text-center">Crop Your Image</h3>
+                <div className="relative w-full h-64 bg-gray-100 rounded-lg overflow-hidden">
+                  <Cropper
+                    image={previewUrl}
+                    crop={crop}
+                    zoom={zoom}
+                    rotation={rotation}
+                    aspect={aspect}
+                    onCropChange={setCrop}
+                    onZoomChange={setZoom}
+                    onRotationChange={setRotation}
+                    onCropComplete={onCropComplete}
+                  />
+                </div>
+                <div className="mt-4 space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Zoom: {zoom.toFixed(1)}x</label>
+                    <input
+                      type="range"
+                      min={1}
+                      max={3}
+                      step={0.1}
+                      value={zoom}
+                      onChange={(e) => setZoom(parseFloat(e.target.value))}
+                      className="w-full"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Rotation: {rotation}°</label>
+                    <input
+                      type="range"
+                      min={0}
+                      max={360}
+                      step={1}
+                      value={rotation}
+                      onChange={(e) => setRotation(parseInt(e.target.value))}
+                      className="w-full"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Aspect Ratio</label>
+                    <select
+                      value={aspect}
+                      onChange={(e) => setAspect(parseFloat(e.target.value))}
+                      className="w-full p-2 border border-gray-300 rounded-lg"
+                    >
+                      <option value={1}>1:1 (Square)</option>
+                      <option value={4/3}>4:3</option>
+                      <option value={16/9}>16:9</option>
+                      <option value={3/4}>3:4</option>
+                      <option value={9/16}>9:16</option>
+                      <option value={0}>Free</option>
+                    </select>
+                  </div>
+                  <div className="flex gap-4">
+                    <button
+                      onClick={handleUndo}
+                      className="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600"
+                    >
+                      Undo
+                    </button>
+                    <button
+                      onClick={handleCropImage}
+                      className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600"
+                    >
+                      Crop Image
+                    </button>
+                    <button
+                      onClick={() => setShowCropper(false)}
+                      className="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Selected file & Run button */}
+        <AnimatePresence>
+          {selectedFile && !showCropper && (
             <motion.div
               className="mt-8 max-w-xl mx-auto p-8 bg-white rounded-2xl shadow-2xl border-2 border-purple-200 text-left relative overflow-hidden"
               initial={{ y: 30, opacity: 0, scale: 0.95 }}
@@ -334,7 +538,7 @@ const PredictionUpload = ({ onPredictionSuccess }) => {
                 animate={{ x: 0, opacity: 1 }}
                 transition={{ delay: 0.1 }}
               >
-                Selected: {selectedFile.name}
+                Selected: {selectedFile?.name}
               </motion.p>
 
               <div className="flex gap-4 relative z-10">
@@ -388,7 +592,7 @@ const PredictionUpload = ({ onPredictionSuccess }) => {
           )}
         </AnimatePresence>
 
-        {/* Error display (unchanged spacing) */}
+        {/* Error display */}
         <AnimatePresence>
           {error && (
             <motion.div
