@@ -61,7 +61,7 @@ const getCroppedImg = async (imageSrc, pixelCrop, rotation = 0) => {
   });
 };
 
-const PredictionUpload = ({ onPredictionSuccess }) => {
+const PredictionUpload = ({ onPredictionSuccess, onPredictionFail }) => {
   const [isDragging, setIsDragging] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
@@ -175,7 +175,9 @@ const PredictionUpload = ({ onPredictionSuccess }) => {
 
   const handlePrediction = async () => {
     if (!selectedFile) {
-      setError('Please select an image file first.');
+      const msg = 'Please select an image file first.';
+      setError(msg);
+      onPredictionFail?.(msg);
       return;
     }
 
@@ -190,18 +192,27 @@ const PredictionUpload = ({ onPredictionSuccess }) => {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.detail || 'Prediction failed due to server error.');
+        const message = result.detail || 'Prediction failed due to server error.';
+        console.log('Prediction failed:', message);
+        setError(message);
+        onPredictionFail?.(message);
+        return;
       }
 
       if (result.low_confidence) {
-        setError('Low confidence in prediction. Please try a clearer image.');
+        const msg = 'Low confidence in prediction. Please try a clearer image.';
+        console.log('Low confidence:', result);
+        setError(msg);
+        onPredictionFail?.(msg);
       } else {
-        onPredictionSuccess({ breedName: result.prediction || 'Unknown Breed', previewUrl: previewUrl });
+        onPredictionSuccess({ breed: result.prediction || 'Unknown Breed', id: result.prediction_id ?? null, previewUrl });
         handleScrollTo('#info');
       }
     } catch (err) {
       console.error('API Error:', err);
-      setError('Failed to connect to the prediction service. Check console for details.');
+      const msg = 'Failed to connect to the prediction service. Check console for details.';
+      setError(msg);
+      onPredictionFail?.(msg);
     } finally {
       setIsLoading(false);
     }
