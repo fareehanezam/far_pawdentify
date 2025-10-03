@@ -1,6 +1,7 @@
 // src/components/PredictionGuidelines.jsx
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { useTranslation } from 'react-i18next';
 import { CheckImage, CrossImage } from "./icons";
 
 // gallery imports (do)
@@ -21,6 +22,7 @@ const cardVariants = {
 };
 
 const PredictionGuidelines = () => {
+  const { t } = useTranslation();
   const [doIndex, setDoIndex] = useState(0);
   const [dontIndex, setDontIndex] = useState(0);
 
@@ -84,7 +86,7 @@ const PredictionGuidelines = () => {
             }}
             transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
           >
-            Prediction Guidelines
+            {t('predictionGuidelines')}
           </motion.span>
         </motion.h2>
 
@@ -151,11 +153,11 @@ const PredictionGuidelines = () => {
                   <motion.div whileHover={{ rotate: 360, scale: 1.2 }} transition={{ duration: 0.5 }}>
                     <CheckImage className="w-8 h-8" />
                   </motion.div>
-                  <span>Do's</span>
+                  <span>{t('dos')}</span>
                 </motion.h3>
 
                 <ul className="space-y-4 text-lg font-archivo text-gray-700 relative z-10">
-                  {["Clear, front-facing photo", "Good natural lighting", "Only one dog", "Entire dog visible"].map(
+                  {[t('doClearPhoto'), t('doGoodLighting'), t('doSingleDog'), t('doFrontView')].map(
                     (item, index) => (
                       <motion.li
                         key={item}
@@ -225,11 +227,11 @@ const PredictionGuidelines = () => {
                   <motion.div whileHover={{ rotate: 360, scale: 1.2 }} transition={{ duration: 0.5 }}>
                     <CrossImage className="w-8 h-8" />
                   </motion.div>
-                  <span>Don'ts</span>
+                  <span>{t('donts')}</span>
                 </motion.h3>
 
                 <ul className="space-y-4 text-lg font-archivo text-gray-700 relative z-10">
-                  {["Blurry, Dark photos", "Dog obscured", "Multiple dogs", "Distant/angled shots"].map(
+                  {[t('dontBlurry'), t('dontDark'), t('dontMultipleDogs'), t('dontObstructed')].map(
                     (item, index) => (
                       <motion.li
                         key={item}

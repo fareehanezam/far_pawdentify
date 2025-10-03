@@ -1,4 +1,17 @@
 {
+  "hero": {
+    "title": "Man's best friend",
+    "description": {
+      "part1": "Get to know your dog the best you can and give them a home they deserve.",
+      "part2": "Our website lets you identify over 100+ breeds of doggos and gives you up to date information about them."
+    },
+    "predictButton": "Predict",
+    "cards": {
+      "breeds": "breeds",
+      "accuracy": "accuracy",
+      "response": "response"
+    }
+  },
   "uploadPhoto": "Upload a Photo",
   "dragOrDrop": "Drag or Drop",
   "yourPhotoHere": "your Photo here",
@@ -42,5 +55,19 @@
   "faq5Question": "Is my data secure?",
   "faq5Answer": "Yes, we take privacy seriously. Uploaded images are processed securely and not stored permanently on our servers.",
   "stillNeedHelp": "Still need help?",
-  "contactUs": "Contact Us"
+  "contactUs": "Contact Us",
+  "predictionGuidelines": "Prediction Guidelines",
+  "dos": "Do's",
+  "donts": "Don'ts",
+  "doClearPhoto": "Use clear, high-quality photos",
+  "doFaceFocus": "Focus on the dog's face and head",
+  "doGoodLighting": "Ensure good lighting and avoid shadows",
+  "doSingleDog": "Upload photos of a single dog only",
+  "doFrontView": "Prefer front or side view of the dog",
+  "dontBlurry": "Don't use blurry or out-of-focus images",
+  "dontDark": "Don't use dark or poorly lit photos",
+  "dontMultipleDogs": "Don't include multiple dogs in one photo",
+  "dontObstructed": "Don't upload photos where the dog's face is obstructed",
+  "dontSmallImage": "Don't use very small or low-resolution images",
+  "guidelinesNote": "Following these guidelines will help our AI provide more accurate breed predictions."
 }

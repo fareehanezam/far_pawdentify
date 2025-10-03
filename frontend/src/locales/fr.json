@@ -1,4 +1,23 @@
 {
+  "hero": {
+    "title": "Le meilleur ami de l'homme",
+    "description": {
+      "part1": "Apprenez à connaître votre chien le mieux possible et donnez-lui la maison qu'il mérite.",
+      "part2": "Notre site web vous permet d'identifier plus de 100 races de chiens et vous donne des informations à jour sur elles."
+    },
+    "predict": "Prédire",
+    "cards": {
+      "breeds": {
+        "alt": "races"
+      },
+      "accuracy": {
+        "alt": "précision"
+      },
+      "response": {
+        "alt": "réponse"
+      }
+    }
+  },
   "uploadPhoto": "Télécharger une photo",
   "dragOrDrop": "Glisser ou déposer",
   "yourPhotoHere": "votre photo ici",
@@ -42,5 +61,19 @@
   "faq5Question": "Mes données sont-elles sécurisées ?",
   "faq5Answer": "Oui, nous prenons la confidentialité au sérieux. Les images téléchargées sont traitées de manière sécurisée et ne sont pas stockées de manière permanente sur nos serveurs.",
   "stillNeedHelp": "Besoin d'aide supplémentaire ?",
-  "contactUs": "Contactez-nous"
+  "contactUs": "Contactez-nous",
+  "predictionGuidelines": "Directives de prédiction",
+  "dos": "À faire",
+  "donts": "À ne pas faire",
+  "doClearPhoto": "Utilisez des photos claires et de haute qualité",
+  "doFaceFocus": "Concentrez-vous sur le visage et la tête du chien",
+  "doGoodLighting": "Assurez un bon éclairage et évitez les ombres",
+  "doSingleDog": "Téléchargez des photos d'un seul chien",
+  "doFrontView": "Préférez une vue de face ou de côté du chien",
+  "dontBlurry": "N'utilisez pas d'images floues ou hors focus",
+  "dontDark": "N'utilisez pas de photos sombres ou mal éclairées",
+  "dontMultipleDogs": "N'incluez pas plusieurs chiens dans une seule photo",
+  "dontObstructed": "N'uploadez pas de photos où le visage du chien est obstrué",
+  "dontSmallImage": "N'utilisez pas d'images très petites ou de faible résolution",
+  "guidelinesNote": "Suivre ces directives aidera notre IA à fournir des prédictions de race plus précises."
 }

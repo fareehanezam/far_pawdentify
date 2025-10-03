@@ -1,0 +1,1 @@
+- [x] Fix syntax error in HeroSection.jsx by changing `<3s` to `{"<3s"}` on line 196

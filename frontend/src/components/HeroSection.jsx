@@ -1,5 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import heroVideo from "../assets/hero_section_video.mp4"; // preserved
 import breedsIcon from "../assets/breeds_icon.png";
 import accuracyIcon from "../assets/accuracy_icon.png";
@@ -26,6 +27,8 @@ const cardVariants = {
 };
 
 const HeroSection = () => {
+  const { t } = useTranslation();
+
   return (
     <motion.section
       id="hero"
@@ -56,7 +59,7 @@ const HeroSection = () => {
           animate={{ y: 0, opacity: 1, scale: 1 }}
           transition={{ duration: 1.1, delay: 0.3, type: "spring", stiffness: 90, damping: 12 }}
         >
-          Man&apos;s best friend
+          {t("hero.title")}
         </motion.h1>
 
         <motion.div
@@ -66,10 +69,10 @@ const HeroSection = () => {
           transition={{ duration: 0.9, delay: 0.6 }}
         >
           <p>
-            Get to know your dog the best you can and give them a home they deserve.
+            {t("hero.description.part1")}
             <br />
             <br />
-            Our website lets you identify over 100+ breeds of doggos and gives you up to date information about them.
+            {t("hero.description.part2")}
           </p>
         </motion.div>
 
@@ -123,7 +126,7 @@ const HeroSection = () => {
               }}
               transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
             >
-              Predict
+              {t("hero.predictButton")}
             </motion.span>
           </motion.button>
         </motion.div>
@@ -147,11 +150,11 @@ const HeroSection = () => {
               animate={{ y: [-4, 4, -4] }}
               transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
             >
-              <img src={breedsIcon} alt="breeds" className="w-full h-full object-contain" />
+              <img src={breedsIcon} alt={t("hero.cards.breeds")} className="w-full h-full object-contain" />
             </motion.div>
             <div className="text-left">
               <div className="text-sm">120</div>
-              <div className="text-xs opacity-80">breeds</div>
+              <div className="text-xs opacity-80">{t("hero.cards.breeds")}</div>
             </div>
           </motion.div>
 
@@ -167,11 +170,11 @@ const HeroSection = () => {
               animate={{ y: [-4, 4, -4] }}
               transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut", delay: 0.3 }}
             >
-              <img src={accuracyIcon} alt="accuracy" className="w-full h-full object-contain" />
+              <img src={accuracyIcon} alt={t("hero.cards.accuracy")} className="w-full h-full object-contain" />
             </motion.div>
             <div className="text-left">
               <div className="text-sm">89%</div>
-              <div className="text-xs opacity-80">accuracy</div>
+              <div className="text-xs opacity-80">{t("hero.cards.accuracy")}</div>
             </div>
           </motion.div>
 
@@ -187,11 +190,11 @@ const HeroSection = () => {
               animate={{ y: [-4, 4, -4] }}
               transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
             >
-              <img src={speedIcon} alt="speed" className="w-full h-full object-contain" />
+              <img src={speedIcon} alt={t("hero.cards.response")} className="w-full h-full object-contain" />
             </motion.div>
             <div className="text-left">
-              <div className="text-sm">&lt;3s</div>
-              <div className="text-xs opacity-80">response</div>
+              <div className="text-sm">{"<3s"}</div>
+              <div className="text-xs opacity-80">{t("hero.cards.response")}</div>
             </div>
           </motion.div>
         </motion.div>
@@ -201,7 +204,3 @@ const HeroSection = () => {
 };
 
 export default HeroSection;
-
-
-
-

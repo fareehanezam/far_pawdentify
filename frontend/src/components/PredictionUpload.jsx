@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Cropper from 'react-easy-crop';
@@ -62,6 +62,7 @@ const getCroppedImg = async (imageSrc, pixelCrop, rotation = 0) => {
 };
 
 const PredictionUpload = ({ onPredictionSuccess, onPredictionFail }) => {
+  const { t } = useTranslation();
   const [isDragging, setIsDragging] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
@@ -259,7 +260,7 @@ const PredictionUpload = ({ onPredictionSuccess, onPredictionFail }) => {
       </div>
 
       {/* narrower container so heading & box read as a group */}
-      <div className="max-w-3xl mx-auto px-6 text-center relative z-10">
+      <div className="max-w-3xl mx-auto px-6 text-center relative">
         <motion.h2
           className="text-5xl md:text-6xl font-alfa mb-6 text-gray-900 relative"
           initial={{ y: 40, opacity: 0, scale: 0.95 }}
@@ -282,7 +283,7 @@ const PredictionUpload = ({ onPredictionSuccess, onPredictionFail }) => {
             }}
             transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
           >
-            Upload a Photo
+            {t('uploadPhoto')}
           </motion.span>
         </motion.h2>
 
@@ -357,7 +358,7 @@ const PredictionUpload = ({ onPredictionSuccess, onPredictionFail }) => {
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: 0.35 }}
               >
-                Drag or Drop
+                {t('dragOrDrop')}
               </motion.h3>
 
               <motion.p
@@ -367,7 +368,7 @@ const PredictionUpload = ({ onPredictionSuccess, onPredictionFail }) => {
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: 0.45 }}
               >
-                your Photo here
+                {t('yourPhotoHere')}
               </motion.p>
             </div>
 
@@ -432,7 +433,7 @@ const PredictionUpload = ({ onPredictionSuccess, onPredictionFail }) => {
         <AnimatePresence>
           {showCropper && previewUrl && (
             <motion.div
-              className="fixed inset-0 bg-black bg-opacity-95 flex items-center justify-center z-[1000000]"
+              className="fixed inset-0 bg-black flex items-center justify-center z-[1100000]"
               style={{ backdropFilter: 'blur(8px)' }}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
